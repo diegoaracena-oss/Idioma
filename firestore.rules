@@ -1,0 +1,236 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn() && request.auth.token.email_verified == true && request.auth.uid == userId && isValidId(userId);
+    }
+
+    function isValidLanguage(lang) {
+      return lang is string && (lang == 'it' || lang == 'en');
+    }
+
+    function isValidScore(val) {
+      return val is number && val >= 0 && val <= 100;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'displayName', 'activeLanguage', 'dailyGoalMinutes',
+          'streakDays', 'lastPracticeDate', 'totalXp', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'displayName', 'activeLanguage', 'dailyGoalMinutes',
+          'streakDays', 'lastPracticeDate', 'totalXp', 'createdAt', 'updatedAt'
+        ]) &&
+        data.userId == userId &&
+        isValidId(data.userId) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        isValidLanguage(data.activeLanguage) &&
+        data.dailyGoalMinutes is number && data.dailyGoalMinutes >= 5 && data.dailyGoalMinutes <= 180 &&
+        data.streakDays is number && data.streakDays >= 0 && data.streakDays <= 10000 &&
+        data.lastPracticeDate is string && data.lastPracticeDate.size() <= 20 && data.lastPracticeDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.totalXp is number && data.totalXp >= 0 && data.totalXp <= 10000000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidLessonProgress(data, userId, lessonId) {
+      return data.keys().hasAll([
+          'lessonId', 'userId', 'language', 'dayNumber', 'status',
+          'bestScore', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'lessonId', 'userId', 'language', 'dayNumber', 'status',
+          'bestScore', 'createdAt', 'updatedAt'
+        ]) &&
+        data.lessonId == lessonId &&
+        isValidId(data.lessonId) &&
+        data.userId == userId &&
+        isValidId(data.userId) &&
+        isValidLanguage(data.language) &&
+        data.dayNumber is number && data.dayNumber >= 1 && data.dayNumber <= 365 &&
+        data.status is string && (data.status == 'in_progress' || data.status == 'completed') &&
+        isValidScore(data.bestScore) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidVocabProgress(data, userId, wordId) {
+      return data.keys().hasAll([
+          'wordId', 'userId', 'language', 'word', 'translation', 'ipa',
+          'category', 'mastery', 'practiceCount', 'lastScore', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'wordId', 'userId', 'language', 'word', 'translation', 'ipa',
+          'category', 'mastery', 'practiceCount', 'lastScore', 'createdAt', 'updatedAt'
+        ]) &&
+        data.wordId == wordId &&
+        isValidId(data.wordId) &&
+        data.userId == userId &&
+        isValidId(data.userId) &&
+        isValidLanguage(data.language) &&
+        data.word is string && data.word.size() >= 1 && data.word.size() <= 120 &&
+        data.translation is string && data.translation.size() >= 1 && data.translation.size() <= 160 &&
+        data.ipa is string && data.ipa.size() <= 120 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+        data.mastery is string && (data.mastery == 'new' || data.mastery == 'practicing' || data.mastery == 'mastered') &&
+        data.practiceCount is number && data.practiceCount >= 0 && data.practiceCount <= 100000 &&
+        isValidScore(data.lastScore) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAccentAttempt(data, userId, attemptId) {
+      return data.keys().hasAll([
+          'attemptId', 'userId', 'language', 'targetText', 'transcript',
+          'overallScore', 'fluencyScore', 'intonationScore', 'tipSummary', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'attemptId', 'userId', 'language', 'targetText', 'transcript',
+          'overallScore', 'fluencyScore', 'intonationScore', 'tipSummary', 'createdAt'
+        ]) &&
+        data.attemptId == attemptId &&
+        isValidId(data.attemptId) &&
+        data.userId == userId &&
+        isValidId(data.userId) &&
+        isValidLanguage(data.language) &&
+        data.targetText is string && data.targetText.size() >= 1 && data.targetText.size() <= 300 &&
+        data.transcript is string && data.transcript.size() <= 300 &&
+        isValidScore(data.overallScore) &&
+        isValidScore(data.fluencyScore) &&
+        isValidScore(data.intonationScore) &&
+        data.tipSummary is string && data.tipSummary.size() >= 1 && data.tipSummary.size() <= 600 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidCustomLesson(data, userId, lessonId) {
+      return data.keys().hasAll([
+          'lessonId', 'userId', 'language', 'title', 'focusPhoneme',
+          'cefrLevel', 'items', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'lessonId', 'userId', 'language', 'title', 'focusPhoneme',
+          'cefrLevel', 'items', 'createdAt'
+        ]) &&
+        data.lessonId == lessonId &&
+        isValidId(data.lessonId) &&
+        data.userId == userId &&
+        isValidId(data.userId) &&
+        isValidLanguage(data.language) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.focusPhoneme is string && data.focusPhoneme.size() >= 1 && data.focusPhoneme.size() <= 120 &&
+        data.cefrLevel is string && (data.cefrLevel == 'A1' || data.cefrLevel == 'A2' || data.cefrLevel == 'B1' || data.cefrLevel == 'B2') &&
+        data.items is list && data.items.size() >= 1 && data.items.size() <= 8 &&
+        data.items[0] is map &&
+        data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isVerifiedOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'activeLanguage', 'dailyGoalMinutes',
+          'streakDays', 'lastPracticeDate', 'totalXp', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedOwner(userId);
+
+      match /lessonProgress/{lessonId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(lessonId);
+        allow list: if isVerifiedOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId) &&
+          isValidId(lessonId) &&
+          isValidLessonProgress(incoming(), userId, lessonId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId) &&
+          isValidId(lessonId) &&
+          isValidLessonProgress(incoming(), userId, lessonId) &&
+          incoming().lessonId == existing().lessonId &&
+          incoming().userId == existing().userId &&
+          incoming().language == existing().language &&
+          incoming().dayNumber == existing().dayNumber &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (existing().status != 'completed' || incoming().status == 'completed') &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'bestScore', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedOwner(userId) && isValidId(lessonId);
+      }
+
+      match /vocabProgress/{wordId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(wordId);
+        allow list: if isVerifiedOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId) &&
+          isValidId(wordId) &&
+          isValidVocabProgress(incoming(), userId, wordId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId) &&
+          isValidId(wordId) &&
+          isValidVocabProgress(incoming(), userId, wordId) &&
+          incoming().wordId == existing().wordId &&
+          incoming().userId == existing().userId &&
+          incoming().language == existing().language &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'mastery', 'practiceCount', 'lastScore', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedOwner(userId) && isValidId(wordId);
+      }
+
+      match /accentAttempts/{attemptId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(attemptId);
+        allow list: if isVerifiedOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId) &&
+          isValidId(attemptId) &&
+          isValidAccentAttempt(incoming(), userId, attemptId) &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isVerifiedOwner(userId) && isValidId(attemptId);
+      }
+
+      match /customLessons/{lessonId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(lessonId);
+        allow list: if isVerifiedOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId) &&
+          isValidId(lessonId) &&
+          isValidCustomLesson(incoming(), userId, lessonId) &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isVerifiedOwner(userId) && isValidId(lessonId);
+      }
+    }
+  }
+}

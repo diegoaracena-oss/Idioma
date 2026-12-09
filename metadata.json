@@ -1,0 +1,6 @@
+{
+  "name": "Voz & Acento",
+  "description": "Plataforma para aprender italiano e inglés con lecciones diarias, audio nativo, vocabulario y corrección de acento con inteligencia artificial.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

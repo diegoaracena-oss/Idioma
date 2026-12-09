@@ -1,0 +1,322 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Learner preferences, active language track, streak, and XP summary.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "activeLanguage": {
+          "type": "string",
+          "enum": ["it", "en"]
+        },
+        "dailyGoalMinutes": {
+          "type": "number"
+        },
+        "streakDays": {
+          "type": "number"
+        },
+        "lastPracticeDate": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "totalXp": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "activeLanguage",
+        "dailyGoalMinutes",
+        "streakDays",
+        "lastPracticeDate",
+        "totalXp",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LessonProgress": {
+      "title": "LessonProgress",
+      "description": "Progress record for a daily lesson in Italian or English.",
+      "type": "object",
+      "properties": {
+        "lessonId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["it", "en"]
+        },
+        "dayNumber": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["in_progress", "completed"]
+        },
+        "bestScore": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "lessonId",
+        "userId",
+        "language",
+        "dayNumber",
+        "status",
+        "bestScore",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VocabProgress": {
+      "title": "VocabProgress",
+      "description": "Saved vocabulary word with mastery status and practice count.",
+      "type": "object",
+      "properties": {
+        "wordId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["it", "en"]
+        },
+        "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "translation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "ipa": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "mastery": {
+          "type": "string",
+          "enum": ["new", "practicing", "mastered"]
+        },
+        "practiceCount": {
+          "type": "number"
+        },
+        "lastScore": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "wordId",
+        "userId",
+        "language",
+        "word",
+        "translation",
+        "ipa",
+        "category",
+        "mastery",
+        "practiceCount",
+        "lastScore",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AccentAttempt": {
+      "title": "AccentAttempt",
+      "description": "Immutable pronunciation evaluation record from Gemini audio analysis.",
+      "type": "object",
+      "properties": {
+        "attemptId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["it", "en"]
+        },
+        "targetText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "transcript": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "overallScore": {
+          "type": "number"
+        },
+        "fluencyScore": {
+          "type": "number"
+        },
+        "intonationScore": {
+          "type": "number"
+        },
+        "tipSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "attemptId",
+        "userId",
+        "language",
+        "targetText",
+        "transcript",
+        "overallScore",
+        "fluencyScore",
+        "intonationScore",
+        "tipSummary",
+        "createdAt"
+      ]
+    },
+    "CustomLesson": {
+      "title": "CustomLesson",
+      "description": "AI-generated custom daily lesson saved by the learner.",
+      "type": "object",
+      "properties": {
+        "lessonId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["it", "en"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "focusPhoneme": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "cefrLevel": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2"]
+        },
+        "items": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "lessonId",
+        "userId",
+        "language",
+        "title",
+        "focusPhoneme",
+        "cefrLevel",
+        "items",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private learner profile, streak, and preferences."
+    },
+    "/users/{userId}/lessonProgress/{lessonId}": {
+      "schema": { "$ref": "#/entities/LessonProgress" },
+      "description": "Per-user daily lesson completion and best scores."
+    },
+    "/users/{userId}/vocabProgress/{wordId}": {
+      "schema": { "$ref": "#/entities/VocabProgress" },
+      "description": "Per-user vocabulary mastery and practice records."
+    },
+    "/users/{userId}/accentAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/AccentAttempt" },
+      "description": "Per-user immutable pronunciation evaluation history."
+    },
+    "/users/{userId}/customLessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/CustomLesson" },
+      "description": "Per-user saved AI-generated practice lessons."
+    }
+  }
+}
